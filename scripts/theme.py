@@ -18,7 +18,7 @@ _FONTS = os.path.join(os.path.dirname(__file__), "..", "assets", "fonts")
 
 def _face(file, weight):
     data = base64.b64encode(open(os.path.join(_FONTS, file), "rb").read()).decode()
-    return f"@font-face{{font-family:Poppins;font-weight:{weight};src:url(data:font/woff2;base64,{data}) format('woff2')}}"
+    return f"@font-face{{font-family:Poppins;font-display:swap;font-weight:{weight};src:url(data:font/woff2;base64,{data}) format('woff2')}}"
 
 
 FONT_CSS = _face("poppins-semibold.woff2", "100 600") + _face("poppins-bold.woff2", "700 900")

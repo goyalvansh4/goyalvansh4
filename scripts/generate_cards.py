@@ -4,13 +4,19 @@ in desktop (file.svg) and mobile (file-m.svg) sizes, using the tokens in scripts
 Usage: python scripts/generate_cards.py
 """
 import datetime, html
+from pathlib import Path
 from zoneinfo import ZoneInfo
 from theme import SIZES, frame, NAVY, CORAL, SAFFRON, IVORY, SOFT, CREAM, INK, FONT, FONT_CSS, MOTION_CSS
 
 WORK = [
-    ("fairshare", "FairShare", "Shared expenses, balances & settlements"),
-    ("dsa-real-world", "DSA Real World", "DSA learning & contributor workflows"),
-    ("recap", "Recap / StoryCode", "Programming concepts through stories"),
+    ("fairshare", "FairShare", "Split group expenses and see who owes what.", CORAL,
+     '<path d="M20 12a8 8 0 1 1-8-8v8z"/><path d="M15 2v7h7a8 8 0 0 0-7-7Z"/>'),
+    ("dsa-real-world", "DSA Real World", "Commit LeetCode and GFG solutions in one click.", "#65DFC1",
+     '<circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/>'
+     '<circle cx="18" cy="5" r="2.5"/><path d="M6 7.5v9M18 7.5c0 7-12 2-12 9"/>'),
+    ("recap", "Recap / StoryCode", "Learn programming through short stories.", "#FFBB5C",
+     '<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>'
+     '<path d="M5 9l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1"/>'),
 ]
 
 THOUGHTS = [
@@ -41,11 +47,31 @@ def wrap(text, n):
     return lines + [cur]
 
 
-def arrow(cx, cy, r):
-    s = r / 28
-    return (f'<circle cx="{cx:.0f}" cy="{cy:.0f}" r="{r:.0f}" fill="{CORAL}"/>'
-            f'<path transform="translate({cx:.0f},{cy:.0f}) scale({s:.2f})" d="M-9 9 L9 -9 M-3 -9 H9 V3" fill="none" '
-            f'stroke="{NAVY}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>')
+def project(t, desk, slug, name, desc, accent, icon):
+    """A single link target for the icon, project summary and open affordance."""
+    x0, x1 = t["X0"], t["X1"]
+    h, size, gap = (108, 60, 20) if desk else (112, 46, 13)
+    cx, cy = x0 + size / 2, h / 2
+    tx = x0 + size + gap
+    lines = wrap(desc, 60 if desk else 27)
+    title_y = 50 if desk else 37
+    title_size, body_size = (22, 16) if desk else (19, 15)
+    inner = (
+        f'<rect x="{x0}" y="{cy-size/2}" width="{size}" height="{size}" rx="{size/3}" fill="{accent}" fill-opacity=".11"/>'
+        f'<g transform="translate({cx} {cy}) scale({size/46}) translate(-12 -12)" fill="none" '
+        f'stroke="{accent}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{icon}</g>'
+        f'<text x="{tx}" y="{title_y}" font-size="{title_size}" fill="{IVORY}">{html.escape(name)}</text>'
+    )
+    for i, line in enumerate(lines):
+        y = title_y + 26 + i * 21
+        inner += (f'<text x="{tx}" y="{y}" font-size="{body_size}" font-weight="600" '
+                  f'fill="{SOFT}">{html.escape(line)}</text>')
+    if desk:
+        inner += f'<text x="{x1-32}" y="{cy+5}" font-size="15" fill="{accent}" text-anchor="end">View project</text>'
+    inner += (f'<g transform="translate({x1-12} {cy if desk else 30})" stroke="{accent}" stroke-width="2.3" '
+              'fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-7 7 7-7M-6-7H7V6"/></g>')
+    Path(f"assets/work-{slug}{t['suffix']}.svg").write_text(
+        frame(t, h, f"{name} — {desc}", inner, stroke=accent, stroke_opacity=".33"))
 
 
 def date_chip(x, base, L, label):
@@ -69,18 +95,8 @@ for kind, t in SIZES.items():
     X0, X1, L, B, T, P, W = t["X0"], t["X1"], t["LABEL"], t["BODY"], t["TITLE"], t["PAD"], t["W"]
     desk = kind == "desktop"
 
-    # ---- selected work: number + name + description + arrow (no header, so it reads differently) ----
-    dx = X0 + T * 2.4; tx = dx + T * 0.8; ar = T * 0.9   # number | divider | text
-    for i, (slug, name, desc) in enumerate(WORK):
-        lines = wrap(desc, 200 if desk else 32)
-        yt = P + T * 0.95; yd = yt + 10 + B
-        h = round(yd + (len(lines) - 1) * B * 1.45 + P - 2)
-        inner = (f'<text x="{X0}" y="{h/2+T*0.55:.0f}" font-size="{T*1.6:.0f}" fill="{CORAL}">{i+1:02d}</text>'
-                 f'<line x1="{dx:.0f}" y1="{P}" x2="{dx:.0f}" y2="{h-P}" stroke="{IVORY}" stroke-opacity=".12"/>'
-                 f'<text x="{tx:.0f}" y="{yt:.0f}" font-size="{T}" fill="{IVORY}">{html.escape(name)}</text>'
-                 + "".join(f'<text x="{tx:.0f}" y="{yd+j*B*1.45:.0f}" font-size="{B}" font-weight="600" fill="{SOFT}">{html.escape(l)}</text>' for j, l in enumerate(lines))
-                 + arrow(X1 - ar, h / 2, ar))
-        open(f"assets/work-{slug}{t['suffix']}.svg", "w").write(frame(t, h, f"{name} — {desc}", inner))
+    for item in WORK:
+        project(t, desk, *item)
 
     # ---- tech thought of the day: cream card styled like the hero banner (rotates daily via the workflow) ----
     lines = wrap(thought, 52 if desk else 26)
@@ -89,15 +105,15 @@ for kind, t in SIZES.items():
             f'<circle cx="{ccx}" cy="{ccy}" r="{cr*1.45:.0f}" fill="none" stroke="{CORAL}" stroke-opacity=".55" stroke-width="1.5"/></g>')
     yl = P + L; fs = L / 13
     flag = (f'<path transform="translate({X0},{yl-L*0.95:.0f}) scale({fs:.2f})" d="M1 0v16M1 1h11l-3 4 3 4H1" '
-            f'fill="{SAFFRON}" stroke="{SAFFRON}" stroke-width="2" stroke-linejoin="round"/>')
+            f'fill="#994023" stroke="#994023" stroke-width="2" stroke-linejoin="round"/>')
     inner = deco + flag + (
-        f'<text x="{X0+L*1.6:.0f}" y="{yl}" font-size="{L}" letter-spacing="1.5" fill="{SAFFRON}">TECH THOUGHT</text>'
+        f'<text x="{X0+L*1.6:.0f}" y="{yl}" font-size="{L}" letter-spacing="1.5" fill="#994023">TECH THOUGHT</text>'
         # date chip sits right after the label, clear of the coral corner decoration
         + date_chip(X0 + L*1.6 + L*10.6, yl, L, stamp(desk)))
     qs = round(T * 1.2); yq = yl + 16 + qs
     inner += "".join(f'<text x="{X0}" y="{yq+j*qs*1.3:.0f}" font-size="{qs}" fill="{INK}">{html.escape(l)}</text>' for j, l in enumerate(lines))
     ph = t["HEAD"] * 2.6; pw = t["HEAD"] * 13.5; py = yq + (len(lines) - 1) * qs * 1.3 + 18
-    inner += (f'<text x="{X0}" y="{py+ph/2+L*0.36:.0f}" font-size="{L}" letter-spacing="1.5" fill="{CORAL}">— THE HUSTLER</text>'
+    inner += (f'<text x="{X0}" y="{py+ph/2+L*0.36:.0f}" font-size="{L}" letter-spacing="1.5" fill="#994023">— THE HUSTLER</text>'
               f'<rect x="{X1-pw:.0f}" y="{py:.0f}" width="{pw:.0f}" height="{ph:.0f}" rx="{ph/2:.0f}" fill="{CORAL}"/>'
               f'<text x="{X1-pw/2:.0f}" y="{py+ph/2+t["HEAD"]*0.36:.0f}" font-size="{t["HEAD"]}" letter-spacing="1.5" fill="{INK}" text-anchor="middle">FOLLOW FOR MORE</text>')
     h = round(py + ph + P)
@@ -111,20 +127,27 @@ ICONS = {
     "linkedin": '<rect x="2" y="2" width="20" height="20" rx="4"/><path d="M7.5 10.5v6M7.5 7.6v.1M11.5 16.5v-6M11.5 13c0-1.7 1.2-2.5 2.5-2.5s2.5.8 2.5 2.5v3.5"/>',
     "email": '<rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 7 9 6.5L21 7"/>',
 }
-BUTTONS = [("portfolio", 84.0, True), ("linkedin", 69.1, False), ("email", 44.7, False)]
-for name, tw, solid in BUTTONS:
-    lab = name.upper(); x0 = round((164 - (24 + 10 + tw)) / 2)
-    fg = NAVY if solid else CORAL; tc = NAVY if solid else IVORY
-    open(f"assets/btn-{name}.svg", "w").write(f'''<svg xmlns="http://www.w3.org/2000/svg" width="164" height="52" viewBox="0 0 164 52" role="img" aria-label="{lab}">
-<title>{lab}</title>
+# The README scales each link to 31% of its container. Use a shorter viewBox
+# on phones so the icons and labels remain readable without wrapping links.
+BUTTONS = [("portfolio", "Portfolio", 67), ("linkedin", "LinkedIn", 64), ("email", "Email", 42)]
+for name, label, label_width in BUTTONS:
+    primary = name == "portfolio"
+    fg = NAVY if primary else CORAL
+    tc = NAVY if primary else IVORY
+    for kind, t in SIZES.items():
+        desk = kind == "desktop"
+        w, h, icon, gap, fs = (244, 60, 24, 10, 17) if desk else (116, 52, 19, 6, 15)
+        x = round((w - icon - gap - label_width * fs / 15) / 2)
+        Path(f"assets/btn-{name}{t['suffix']}.svg").write_text(f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{label}">
+<title>{label}</title>
 <style>{FONT_CSS}
 {MOTION_CSS}
-text{{font-family:{FONT};font-weight:700;letter-spacing:.8px;font-size:14px}}
+text{{font-family:{FONT};font-weight:700;font-size:{fs}px}}
 </style>
 <g class="in">
-<rect x="2" y="4" width="160" height="44" rx="22" fill="{CORAL if solid else NAVY}" stroke="{CORAL}" stroke-width="2"/>
-<g transform="translate({x0},14)" fill="none" stroke="{fg}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{ICONS[name]}</g>
-<text x="{x0+34}" y="31" textLength="{tw}" lengthAdjust="spacing" fill="{tc}">{lab}</text>
+<rect x="3" y="4" width="{w-6}" height="{h-8}" rx="{(h-8)/2}" fill="{CORAL if primary else NAVY}" stroke="{CORAL}" stroke-width="2"/>
+<g transform="translate({x} {(h-icon)/2}) scale({icon/24})" fill="none" stroke="{fg}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{ICONS[name]}</g>
+<text x="{x+icon+gap}" y="{h/2+fs*.35}" fill="{tc}">{label}</text>
 </g></svg>''')
 
 print("cards written; thought:", thought)

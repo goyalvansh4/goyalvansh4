@@ -43,7 +43,6 @@ def background():
     bg = Image.new("RGB", (W * S, H * S), NAVY)
     grad = Image.linear_gradient("L").rotate(90).resize((W * S, H * S))      # left->right
     bg = Image.composite(Image.new("RGB", bg.size, NAVY2), bg, grad)
-    d = ImageDraw.Draw(bg, "RGBA")
     clip = Image.new("L", bg.size, 0); ImageDraw.Draw(clip).rounded_rectangle((16 * S, 16 * S, (W - 16) * S, (H - 16) * S), 24 * S, fill=255)
     deco = Image.new("RGBA", bg.size, (0, 0, 0, 0)); g = ImageDraw.Draw(deco)
     cx, cy, r = W - 50, -30, 120                                             # coral corner, like the hero
@@ -54,16 +53,14 @@ def background():
             if x > 760: g.ellipse(((x - 1) * S, (y - 1) * S, (x + 1) * S, (y + 1) * S), fill=IVORY + (22,))
     deco.putalpha(Image.composite(deco.getchannel("A"), Image.new("L", bg.size, 0), clip))
     bg.paste(deco, (0, 0), deco)
-    out = Image.new("RGB", bg.size, (13, 17, 23))                            # outside the card = GitHub dark
-    out.paste(bg, (0, 0), clip)
-    ImageDraw.Draw(out).rounded_rectangle((16 * S, 16 * S, (W - 16) * S, (H - 16) * S), 24 * S, outline=CORAL + (0,), width=2 * S)
-    o = Image.new("RGBA", out.size, (0, 0, 0, 0))
-    ImageDraw.Draw(o).rounded_rectangle((16 * S, 16 * S, (W - 16) * S, (H - 16) * S), 24 * S, outline=(255, 117, 74, 110), width=2 * S)
-    out.paste(o, (0, 0), o)
-    return out
+    ImageDraw.Draw(bg).rounded_rectangle(
+        (16 * S, 16 * S, (W - 16) * S, (H - 16) * S), 24 * S, outline=CORAL, width=2 * S)
+    # Transparent corners follow the viewer's GitHub theme.
+    outside = clip.resize((W, H), Image.Resampling.LANCZOS).point(lambda v: 255 if v < 128 else 0)
+    return bg, outside
 
 
-BG = background()
+BG, OUTSIDE = background()
 mascot = Image.open("assets/vansh-mascot.png").convert("RGBA")
 MW = (244 if mobile else 360) * S
 mascot = mascot.resize((MW, round(mascot.height * MW / mascot.width)), Image.LANCZOS)
@@ -165,5 +162,8 @@ for k, c in enumerate([SOFT, CORAL, SAFFRON, GREEN, (255, 95, 86), (255, 189, 46
     sample.paste(c, (k * W // 9, H, (k + 1) * W // 9, H + 40))
 pal = sample.quantize(255, method=Image.MEDIANCUT)
 gif = [fr.quantize(palette=pal, dither=Image.Dither.NONE) for fr in frames]
-gif[0].save(filename, save_all=True, append_images=gif[1:], duration=durs, loop=0, optimize=False)
+for fr in gif:
+    fr.paste(255, mask=OUTSIDE)
+gif[0].save(filename, save_all=True, append_images=gif[1:], duration=durs, loop=0,
+            optimize=False, transparency=255, disposal=1)
 print(filename, len(frames), "frames,", sum(durs) / 1000, "s")
