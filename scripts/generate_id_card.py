@@ -14,7 +14,7 @@ PORTFOLIO = "https://aboutvansh.vercel.app"
 FIELDS = [
     ("Name", "Vansh Gupta"),
     ("Designation", "SDE"),
-    ("Currently building", "Web Apps & Developer Tools"),
+    ("Engineering Focus", "Backend Systems & API Design"),
     ("Location", "Saharanpur, India"),
 ]
 

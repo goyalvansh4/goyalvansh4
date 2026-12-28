@@ -13,7 +13,7 @@
   <a href="https://aboutvansh.vercel.app/">
     <picture>
       <source media="(max-width: 600px)" srcset="./assets/id-card-mobile.svg" />
-      <img src="./assets/id-card.svg" width="100%" alt="Vansh Gupta, Software Development Engineer (SDE) in Saharanpur, India. Currently building web apps &amp; developer tools. Open my portfolio." />
+      <img src="./assets/id-card.svg" width="100%" alt="Vansh Gupta, Software Development Engineer (SDE) in Saharanpur, India. Focused on backend systems and API design. Open my portfolio." />
     </picture>
   </a>
 </div>
