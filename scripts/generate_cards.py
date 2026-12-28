@@ -6,15 +6,15 @@ Usage: python scripts/generate_cards.py
 import datetime, html
 from pathlib import Path
 from zoneinfo import ZoneInfo
-from theme import SIZES, frame, NAVY, CORAL, SAFFRON, IVORY, SOFT, CREAM, INK, FONT, FONT_CSS, MOTION_CSS
+from theme import SIZES, frame, NAVY, CORAL, IVORY, SOFT, CREAM, INK, FONT, FONT_CSS, BOLD_CSS, MOTION_CSS
 
 WORK = [
-    ("fairshare", "FairShare", "Split group expenses and see who owes what.", CORAL,
+    ("fairshare", "FairShare", "Split group expenses and see who owes what.",
      '<path d="M20 12a8 8 0 1 1-8-8v8z"/><path d="M15 2v7h7a8 8 0 0 0-7-7Z"/>'),
-    ("dsa-real-world", "DSA Real World", "Commit LeetCode and GFG solutions in one click.", "#65DFC1",
+    ("dsa-real-world", "DSA Real World", "Commit LeetCode and GFG solutions in one click.",
      '<circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/>'
      '<circle cx="18" cy="5" r="2.5"/><path d="M6 7.5v9M18 7.5c0 7-12 2-12 9"/>'),
-    ("recap", "Recap / StoryCode", "Learn programming through short stories.", "#FFBB5C",
+    ("recap", "Recap / StoryCode", "Learn programming through short stories.",
      '<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>'
      '<path d="M5 9l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1"/>'),
 ]
@@ -47,7 +47,7 @@ def wrap(text, n):
     return lines + [cur]
 
 
-def project(t, desk, slug, name, desc, accent, icon):
+def project(t, desk, slug, name, desc, icon):
     """A single link target for the icon, project summary and open affordance."""
     x0, x1 = t["X0"], t["X1"]
     h, size, gap = (108, 60, 20) if desk else (112, 46, 13)
@@ -57,9 +57,9 @@ def project(t, desk, slug, name, desc, accent, icon):
     title_y = 50 if desk else 37
     title_size, body_size = (22, 16) if desk else (19, 15)
     inner = (
-        f'<rect x="{x0}" y="{cy-size/2}" width="{size}" height="{size}" rx="{size/3}" fill="{accent}" fill-opacity=".11"/>'
+        f'<rect x="{x0}" y="{cy-size/2}" width="{size}" height="{size}" rx="{size/3}" fill="{CREAM}"/>'
         f'<g transform="translate({cx} {cy}) scale({size/46}) translate(-12 -12)" fill="none" '
-        f'stroke="{accent}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{icon}</g>'
+        f'stroke="{INK}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">{icon}</g>'
         f'<text x="{tx}" y="{title_y}" font-size="{title_size}" fill="{IVORY}">{html.escape(name)}</text>'
     )
     for i, line in enumerate(lines):
@@ -67,11 +67,12 @@ def project(t, desk, slug, name, desc, accent, icon):
         inner += (f'<text x="{tx}" y="{y}" font-size="{body_size}" font-weight="600" '
                   f'fill="{SOFT}">{html.escape(line)}</text>')
     if desk:
-        inner += f'<text x="{x1-32}" y="{cy+5}" font-size="15" fill="{accent}" text-anchor="end">View project</text>'
-    inner += (f'<g transform="translate({x1-12} {cy if desk else 30})" stroke="{accent}" stroke-width="2.3" '
+        inner += (f'<rect x="{x1-155}" y="{cy-21}" width="155" height="42" rx="21" fill="{CORAL}"/>'
+                  f'<text x="{x1-46}" y="{cy+5}" font-size="15" fill="{NAVY}" text-anchor="end">View project</text>')
+    inner += (f'<g transform="translate({x1-(25 if desk else 12)} {cy if desk else 30})" stroke="{NAVY if desk else CORAL}" stroke-width="2.3" '
               'fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-7 7 7-7M-6-7H7V6"/></g>')
     Path(f"assets/work-{slug}{t['suffix']}.svg").write_text(
-        frame(t, h, f"{name} — {desc}", inner, stroke=accent, stroke_opacity=".33"))
+        frame(t, h, f"{name} — {desc}", inner, stroke_opacity=".33"))
 
 
 def date_chip(x, base, L, label):
@@ -150,4 +151,47 @@ text{{font-family:{FONT};font-weight:700;font-size:{fs}px}}
 <text x="{x+icon+gap}" y="{h/2+fs*.35}" fill="{tc}">{label}</text>
 </g></svg>''')
 
+# Contiguous links behave as a single nav bar without relying on styles in the README.
+NAV = [
+    ("Work", '<rect x="2" y="7" width="20" height="14" rx="3"/><path d="M8 7V4q0-1 1-1h6q1 0 1 1v3M2 12q10 4 20 0M12 13v3"/>'),
+    ("Stack", '<path d="M2 7l10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5"/>'),
+    ("Stats", '<path d="M3 3v18h18M8 16v-4m5 4V5m5 11V9"/>'),
+    ("Trophies", '<path d="M6 3h12v5a6 6 0 0 1-12 0zM6 5H2q0 6 5 6m11-6h4q0 6-5 6M12 14v6m-5 1h10"/>'),
+    ("Contact", '<path d="M3 18V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H9l-6 3zM8 9h8m-8 5h5"/>'),
+]
+
+
+def shortcut(i, label, symbol, desktop):
+    w, h, fs = (176, 56, 16) if desktop else (88, 78, 16)
+    icon = 21 if desktop else 26
+    if desktop:
+        x = round((w - icon - 10 - len(label)*9) / 2)
+        y, tx, ty, align = (h-icon)/2, x+icon+10, 34, "start"
+    else:
+        x, y, tx, ty, align = (w-icon)/2, 12, w/2, 61, "middle"
+    # Only the two outer ends have rounded corners.
+    left = 0 if i == 0 else -16
+    right = w if i == len(NAV)-1 else w+16
+    divider = f'<path d="M.5 {h*.25}v{h*.5}" stroke="{IVORY}" opacity=".18"/>' if i else ""
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">
+<title>{label}</title>
+<style>{BOLD_CSS}text{{font-family:{FONT};font-weight:700}}</style>
+<rect x="{left}" width="{right-left}" height="{h}" rx="15" fill="{NAVY}"/>
+{divider}
+<g transform="translate({x} {y}) scale({icon/24})" fill="none" stroke="{CORAL}" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">{symbol}</g>
+<text x="{tx}" y="{ty}" text-anchor="{align}" font-size="{fs}" fill="{CREAM}">{label}</text>
+</svg>'''
+
+
+for i, (label, symbol) in enumerate(NAV):
+    for kind, t in SIZES.items():
+        path = Path(f"assets/nav-{label.lower()}{t['suffix']}.svg")
+        path.write_text(shortcut(i, label, symbol, kind == "desktop"))
+
 print("cards written; thought:", thought)
+
+
+# The scheduled workflow already runs this script and commits profile/*.svg.
+if __name__ == "__main__":
+    from generate_trophies import generate
+    generate()

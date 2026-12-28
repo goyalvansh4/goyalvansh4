@@ -21,7 +21,8 @@ def _face(file, weight):
     return f"@font-face{{font-family:Poppins;font-display:swap;font-weight:{weight};src:url(data:font/woff2;base64,{data}) format('woff2')}}"
 
 
-FONT_CSS = _face("poppins-semibold.woff2", "100 600") + _face("poppins-bold.woff2", "700 900")
+BOLD_CSS = _face("poppins-bold.woff2", "700 900")
+FONT_CSS = _face("poppins-semibold.woff2", "100 600") + BOLD_CSS
 
 # No opacity or start delay. The contents stay visible even if playback is paused.
 MOTION_CSS = """@media (prefers-reduced-motion: no-preference) {

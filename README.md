@@ -5,12 +5,7 @@
   </picture>
 </p>
 
-<p align="center">
-  <a href="#selected-work"><strong>Work</strong></a> &nbsp;·
-  <a href="#tech-stack"><strong>Stack</strong></a> &nbsp;·
-  <a href="#github-activity"><strong>Stats</strong></a> &nbsp;·
-  <a href="#contact"><strong>Contact</strong></a>
-</p>
+<p align="center"><a href="#selected-work"><picture><source media="(max-width: 600px)" srcset="./assets/nav-work-m.svg" /><img src="./assets/nav-work.svg" width="20%" alt="Work" /></picture></a><a href="#tech-stack"><picture><source media="(max-width: 600px)" srcset="./assets/nav-stack-m.svg" /><img src="./assets/nav-stack.svg" width="20%" alt="Stack" /></picture></a><a href="#github-activity"><picture><source media="(max-width: 600px)" srcset="./assets/nav-stats-m.svg" /><img src="./assets/nav-stats.svg" width="20%" alt="Stats" /></picture></a><a href="#trophies"><picture><source media="(max-width: 600px)" srcset="./assets/nav-trophies-m.svg" /><img src="./assets/nav-trophies.svg" width="20%" alt="Trophies" /></picture></a><a href="#contact"><picture><source media="(max-width: 600px)" srcset="./assets/nav-contact-m.svg" /><img src="./assets/nav-contact.svg" width="20%" alt="Contact" /></picture></a></p>
 
 ## About
 
@@ -58,19 +53,63 @@
 ## GitHub activity
 
 <div align="center">
-  <picture>
-    <source media="(max-width: 600px)" srcset="./profile/github-m.svg" />
-    <img src="./profile/github.svg" width="100%" alt="GitHub stats and top languages" />
-  </picture>
+  <a href="https://github.com/goyalvansh4?tab=repositories">
+    <picture>
+      <source media="(max-width: 600px)" srcset="./profile/github-m.svg" />
+      <img src="./profile/github.svg" width="100%" alt="GitHub stats and top languages. Browse public repositories." />
+    </picture>
+  </a>
 </div>
 
 ## Trophies
 
 <div align="center">
-  <a href="https://github.com/GinWU05/github-profile-trophy">
-    <img src="https://github-profile-trophy.screw-hand.vercel.app/?username=goyalvansh4&amp;theme=nord&amp;column=3&amp;rank=SECRET,SSS,SS,S,AAA,AA,A,B,C&amp;margin-w=8&amp;margin-h=8" width="520" alt="GitHub trophies for goyalvansh4" />
-  </a>
+  <a href="https://github.com/ryo-ma/github-profile-trophy#about-rank"><picture>
+    <source media="(max-width: 600px)" srcset="./profile/trophy-rank-m.svg" />
+    <img src="./profile/trophy-rank.svg" width="32%" alt="Top rank · See how ranks are awarded" />
+  </picture></a>
+  <a href="#tech-stack"><picture>
+    <source media="(max-width: 600px)" srcset="./profile/trophy-languages-m.svg" />
+    <img src="./profile/trophy-languages.svg" width="32%" alt="Languages · Explore the tech stack" />
+  </picture></a>
+  <a href="https://github.com/goyalvansh4?tab=overview&amp;from=2022-01-01&amp;to=2022-12-31"><picture>
+    <source media="(max-width: 600px)" srcset="./profile/trophy-years-m.svg" />
+    <img src="./profile/trophy-years.svg" width="32%" alt="Time on GitHub · See my first year" />
+  </picture></a>
+  <a href="https://github.com/search?q=author%3Agoyalvansh4&amp;type=commits"><picture>
+    <source media="(max-width: 600px)" srcset="./profile/trophy-commits-m.svg" />
+    <img src="./profile/trophy-commits.svg" width="32%" alt="Commits · Browse public commits" />
+  </picture></a>
+  <a href="https://github.com/goyalvansh4?tab=repositories"><picture>
+    <source media="(max-width: 600px)" srcset="./profile/trophy-repos-m.svg" />
+    <img src="./profile/trophy-repos.svg" width="32%" alt="Repositories · Browse my work" />
+  </picture></a>
+  <a href="https://github.com/search?q=is%3Apr+author%3Agoyalvansh4&amp;type=pullrequests"><picture>
+    <source media="(max-width: 600px)" srcset="./profile/trophy-pulls-m.svg" />
+    <img src="./profile/trophy-pulls.svg" width="32%" alt="Pull requests · View authored pull requests" />
+  </picture></a>
+  <a href="https://github.com/goyalvansh4?tab=followers"><picture>
+    <source media="(max-width: 600px)" srcset="./profile/trophy-followers-m.svg" />
+    <img src="./profile/trophy-followers.svg" width="32%" alt="Followers · See my community" />
+  </picture></a>
+  <a href="https://github.com/search?q=is%3Aissue+author%3Agoyalvansh4&amp;type=issues"><picture>
+    <source media="(max-width: 600px)" srcset="./profile/trophy-issues-m.svg" />
+    <img src="./profile/trophy-issues.svg" width="32%" alt="Issues · View authored issues" />
+  </picture></a>
+  <a href="https://github.com/search?q=is%3Apr+reviewed-by%3Agoyalvansh4&amp;type=pullrequests"><picture>
+    <source media="(max-width: 600px)" srcset="./profile/trophy-reviews-m.svg" />
+    <img src="./profile/trophy-reviews.svg" width="32%" alt="Reviews · See pull requests I reviewed" />
+  </picture></a>
 </div>
+
+<details>
+<summary><strong>How do these ranks work?</strong></summary>
+
+The three cream cups mark milestones. The medals show [GitHub Profile Trophy](https://github.com/ryo-ma/github-profile-trophy) ranks, from C to SSS. Points come from the [trophy service](https://github.com/GinWU05/github-profile-trophy) and can differ from public activity counts.
+
+[View official GitHub achievements](https://github.com/goyalvansh4?tab=achievements)
+
+</details>
 
 ## Contact
 
