@@ -79,12 +79,8 @@ else:
     SUBTITLE = ["Let's connect & build something incredible."]
 
 # ---------- timeline ----------
-INTRO = 14
-lens = [sum(len(t) for t, _ in l) for l in CMDS]
-type_frames = round(sum(lens) / CHARS_PER_FRAME) + ENTER_FRAMES * len(CMDS)
-OUT_AT = INTRO + 6 + type_frames
-HOLD = OUT_AT + 6
-N = HOLD + 1 + 6                                                             # + fade-out frames
+lens = [sum(len(t) for t, _ in line) for line in CMDS]
+OUT_AT = sum(math.ceil(n / CHARS_PER_FRAME) + ENTER_FRAMES for n in lens)
 
 
 def typed(k):
@@ -102,67 +98,72 @@ def text(L, xy, s, font, col, a=1.0, anchor="ls"):
     ImageDraw.Draw(L).text((xy[0] * S, xy[1] * S), s, font=font, fill=col + (int(255 * a),), anchor=anchor)
 
 
-frames, durs = [], []
-for f in range(N):
-    fade = 1 - ease((f - HOLD - 1) / 6) if f > HOLD else 1.0
-    L = Image.new("RGBA", BG.size, (0, 0, 0, 0)); g = ImageDraw.Draw(L)
-    # badge
-    on = (f // 10) % 2 == 0
-    g.ellipse((56 * S, 50 * S, 66 * S, 60 * S), fill=SAFFRON + (int((255 if on else 110) * fade),))
-    g.ellipse((53 * S, 47 * S, 69 * S, 63 * S), outline=SAFFRON + (int(80 * fade),), width=S)
-    text(L, (80, 60), "OPEN FOR COLLABS  ·  FREELANCE  ·  OPEN SOURCE", BADGE, SAFFRON, fade)
-    # headline (slides up)
-    p1, p2 = ease(f / 8), ease((f - 4) / 8)
-    text(L, (56, 128 + (1 - p1) * 14), "Thanks for visiting!", H1, IVORY, p1 * fade)
-    for i, line in enumerate(SUBTITLE):
-        text(L, (56, 172 + i * 34 + (1 - p2) * 14), line, H2, CORAL, p2 * fade)
-    # terminal window
-    pt = ease((f - 8) / 6)
-    if pt > 0:
-        a = pt * fade; dy = (1 - pt) * 12
-        g.rounded_rectangle((TX0 * S, (TY0 + dy) * S, TX1 * S, (TY1 + dy) * S), 14 * S, fill=TERM + (int(235 * a),),
-                            outline=IVORY + (int(30 * a),), width=S)
-        g.rounded_rectangle((TX0 * S, (TY0 + dy) * S, TX1 * S, (TY0 + BAR_HEIGHT + dy) * S), 14 * S, fill=BAR + (int(255 * a),))
-        g.rectangle((TX0 * S, (TY0 + 16 + dy) * S, TX1 * S, (TY0 + BAR_HEIGHT + dy) * S), fill=BAR + (int(255 * a),))
-        for k, c in enumerate(((255, 95, 86), (255, 189, 46), (39, 201, 63))):
-            x = TX0 + 20 + k * 18; y = TY0 + BAR_HEIGHT / 2 + dy
-            g.ellipse(((x - 5) * S, (y - 5) * S, (x + 5) * S, (y + 5) * S), fill=c + (int(255 * a),))
-        text(L, ((TX0 + TX1) / 2, TY0 + BAR_HEIGHT / 2 + dy), "vansh@hustler: ~/life", TITLE, MUTED, a, anchor="mm")
-        if f >= INTRO + 6:
-            cur, n = typed(f - INTRO - 6)
-            y = TY0 + FIRST_BASELINE
-            for li, line in enumerate(CMDS[:min(cur + 1, len(CMDS))]):
-                x = TX0 + 24
-                left = lens[li] if li < cur else n
-                text(L, (x, y), "$", MONO, CORAL, a); x += MONO.getlength("$ ") / S
-                indent = x
-                for segment, (t, c) in enumerate(line):
-                    # Keep the entire quoted message together on narrow screens.
-                    if mobile and segment and left > 0:
-                        x, y = indent, y + ROW_STEP
-                    part = t[:max(0, left)]; left -= len(t)
-                    text(L, (x, y), part, MONO, c, a); x += MONO.getlength(part) / S
-                if li == cur and ((f // 4) % 2 == 0 or n < lens[li]):
-                    g.rectangle(((x + 3) * S, (y - COMMAND_SIZE + 5) * S, (x + 3 + COMMAND_SIZE / 2) * S, (y + 5) * S), fill=SAFFRON + (int(255 * a),))
-                y += ROW_STEP
-            if f >= OUT_AT:
-                po = ease((f - OUT_AT) / 4); x = TX0 + 24
-                for t, c in OUT:
-                    text(L, (x, y), t, OUTPUT_FONT, c, po * a); x += OUTPUT_FONT.getlength(t) / S
-    # mascot (rises in)
-    pm = ease(f / 10)
-    frame = BG.copy().convert("RGBA")
-    m = mascot.copy(); m.putalpha(m.getchannel("A").point(lambda v, k=pm * fade: int(v * k)))
-    frame.alpha_composite(m, (MX, MY + int((1 - pm) * 24 * S)))
-    frame.alpha_composite(L)
-    frames.append(frame.convert("RGB").resize((W, H), Image.LANCZOS))
-    durs.append(3200 if f == HOLD else (500 if f == N - 1 else FRAME_MS))
+# Render the complete card once. Only the terminal contents change during playback.
+base = BG.convert("RGBA")
+base.alpha_composite(mascot, (MX, MY))
+L = Image.new("RGBA", BG.size)
+g = ImageDraw.Draw(L)
+g.ellipse((56 * S, 50 * S, 66 * S, 60 * S), fill=SAFFRON)
+g.ellipse((53 * S, 47 * S, 69 * S, 63 * S), outline=SAFFRON + (80,), width=S)
+text(L, (80, 60), "OPEN FOR COLLABS  ·  FREELANCE  ·  OPEN SOURCE", BADGE, SAFFRON)
+text(L, (56, 128), "Thanks for visiting!", H1, IVORY)
+for i, line in enumerate(SUBTITLE):
+    text(L, (56, 172 + i * 34), line, H2, CORAL)
+
+g.rounded_rectangle((TX0 * S, TY0 * S, TX1 * S, TY1 * S), 14 * S,
+                    fill=TERM + (235,), outline=IVORY + (30,), width=S)
+g.rounded_rectangle((TX0 * S, TY0 * S, TX1 * S, (TY0 + BAR_HEIGHT) * S), 14 * S, fill=BAR)
+g.rectangle((TX0 * S, (TY0 + 16) * S, TX1 * S, (TY0 + BAR_HEIGHT) * S), fill=BAR)
+for k, c in enumerate(((255, 95, 86), (255, 189, 46), (39, 201, 63))):
+    x = TX0 + 20 + k * 18; y = TY0 + BAR_HEIGHT / 2
+    g.ellipse(((x - 5) * S, (y - 5) * S, (x + 5) * S, (y + 5) * S), fill=c)
+text(L, ((TX0 + TX1) / 2, TY0 + BAR_HEIGHT / 2), "vansh@hustler: ~/life", TITLE, MUTED, anchor="mm")
+base.alpha_composite(L)
+
+
+def render(f):
+    layer = Image.new("RGBA", base.size)
+    cur, n = typed(f)
+    y = TY0 + FIRST_BASELINE
+    for li, line in enumerate(CMDS[:cur + 1]):
+        x = TX0 + 24
+        left = lens[li] if li < cur else n
+        text(layer, (x, y), "$", MONO, CORAL)
+        x += MONO.getlength("$ ") / S
+        indent = x
+        for segment, (t, c) in enumerate(line):
+            # Keep the entire quoted message together on narrow screens.
+            if mobile and segment and left > 0:
+                x, y = indent, y + ROW_STEP
+            part = t[:max(0, left)]; left -= len(t)
+            text(layer, (x, y), part, MONO, c)
+            x += MONO.getlength(part) / S
+        if li == cur and ((f // 4) % 2 == 0 or n < lens[li]):
+            assert x + 3 + COMMAND_SIZE / 2 < TX1
+            ImageDraw.Draw(layer).rectangle(
+                ((x + 3) * S, (y - COMMAND_SIZE + 5) * S,
+                 (x + 3 + COMMAND_SIZE / 2) * S, (y + 5) * S), fill=SAFFRON)
+        y += ROW_STEP
+    if f >= OUT_AT:
+        x = TX0 + 24
+        for t, c in OUT:
+            text(layer, (x, y), t, OUTPUT_FONT, c, ease((f - OUT_AT) / 4))
+            x += OUTPUT_FONT.getlength(t) / S
+        assert x < TX1 and y + 6 < TY1
+    return Image.alpha_composite(base, layer).convert("RGB").resize((W, H), Image.LANCZOS)
+
+
+# Start with the finished message so a still preview is useful too. At the loop
+# boundary the output finishes fading in, then rests on the same finished frame.
+first_command = math.ceil(lens[0] / CHARS_PER_FRAME)
+frames = [render(OUT_AT + 4)] + [render(f) for f in range(first_command, OUT_AT + 4)]
+durs = [3200] + [FRAME_MS] * (len(frames) - 1)
 
 # palette from the full final frame plus swatches of the small accent colours (so they survive quantising)
-sample = Image.new("RGB", (W, H + 40)); sample.paste(frames[HOLD], (0, 0))
+sample = Image.new("RGB", (W, H + 40)); sample.paste(frames[0], (0, 0))
 for k, c in enumerate([SOFT, CORAL, SAFFRON, GREEN, (255, 95, 86), (255, 189, 46), (39, 201, 63), MUTED, IVORY]):
     sample.paste(c, (k * W // 9, H, (k + 1) * W // 9, H + 40))
 pal = sample.quantize(255, method=Image.MEDIANCUT)
 gif = [fr.quantize(palette=pal, dither=Image.Dither.NONE) for fr in frames]
 gif[0].save(filename, save_all=True, append_images=gif[1:], duration=durs, loop=0, optimize=False)
-print(filename, N, "frames,", sum(durs) / 1000, "s")
+print(filename, len(frames), "frames,", sum(durs) / 1000, "s")

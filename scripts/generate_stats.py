@@ -64,7 +64,7 @@ for kind, t in SIZES.items():
     for i, (lab, val) in enumerate(items):
         c, r = i % cols, i // cols
         x = X0 + colw * c + colw / 2; y = y0 + r * rowh
-        body += (f'<g class="in" style="animation-delay:{i*0.1:.1f}s"><text x="{x:.0f}" y="{y+L:.0f}" font-size="{L}" letter-spacing="1.5" fill="{SOFT}" text-anchor="middle">{lab}</text>'
+        body += (f'<g><text x="{x:.0f}" y="{y+L:.0f}" font-size="{L}" letter-spacing="1.5" fill="{SOFT}" text-anchor="middle">{lab}</text>'
                  f'<text x="{x:.0f}" y="{y+L+8+N*0.9:.0f}" font-size="{N}" fill="{IVORY}" text-anchor="middle">{fmt(val)}</text></g>')
     for c in range(1, cols):
         body += f'<line x1="{X0+colw*c:.0f}" y1="{y0}" x2="{X0+colw*c:.0f}" y2="{y0+rows*rowh-22:.0f}" stroke="{IVORY}" stroke-opacity=".1"/>'

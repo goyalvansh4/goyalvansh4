@@ -5,7 +5,7 @@ Usage: python scripts/generate_cards.py
 """
 import datetime, html
 from zoneinfo import ZoneInfo
-from theme import SIZES, frame, NAVY, CORAL, SAFFRON, IVORY, SOFT, CREAM, INK, FONT, FONT_CSS
+from theme import SIZES, frame, NAVY, CORAL, SAFFRON, IVORY, SOFT, CREAM, INK, FONT, FONT_CSS, MOTION_CSS
 
 WORK = [
     ("fairshare", "FairShare", "Shared expenses, balances & settlements"),
@@ -80,7 +80,7 @@ for kind, t in SIZES.items():
                  f'<text x="{tx:.0f}" y="{yt:.0f}" font-size="{T}" fill="{IVORY}">{html.escape(name)}</text>'
                  + "".join(f'<text x="{tx:.0f}" y="{yd+j*B*1.45:.0f}" font-size="{B}" font-weight="600" fill="{SOFT}">{html.escape(l)}</text>' for j, l in enumerate(lines))
                  + arrow(X1 - ar, h / 2, ar))
-        open(f"assets/work-{slug}{t['suffix']}.svg", "w").write(frame(t, h, f"{name} — {desc}", inner, delay=i * 0.1))
+        open(f"assets/work-{slug}{t['suffix']}.svg", "w").write(frame(t, h, f"{name} — {desc}", inner))
 
     # ---- tech thought of the day: cream card styled like the hero banner (rotates daily via the workflow) ----
     lines = wrap(thought, 52 if desk else 26)
@@ -102,7 +102,7 @@ for kind, t in SIZES.items():
               f'<text x="{X1-pw/2:.0f}" y="{py+ph/2+t["HEAD"]*0.36:.0f}" font-size="{t["HEAD"]}" letter-spacing="1.5" fill="{INK}" text-anchor="middle">FOLLOW FOR MORE</text>')
     h = round(py + ph + P)
     open(f"assets/thought{t['suffix']}.svg", "w").write(
-        frame(t, h, f"Tech thought: {thought} — The Hustler. Follow for more.", inner, delay=5.2,
+        frame(t, h, f"Tech thought: {thought} — The Hustler. Follow for more.", inner,
               fill=CREAM, stroke=INK, stroke_opacity="1"))
 
 # ---- contact buttons (icon + label centred; widths measured for Poppins Bold 14px, letter-spacing .8) ----
@@ -111,18 +111,17 @@ ICONS = {
     "linkedin": '<rect x="2" y="2" width="20" height="20" rx="4"/><path d="M7.5 10.5v6M7.5 7.6v.1M11.5 16.5v-6M11.5 13c0-1.7 1.2-2.5 2.5-2.5s2.5.8 2.5 2.5v3.5"/>',
     "email": '<rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 7 9 6.5L21 7"/>',
 }
-BUTTONS = [("portfolio", 84.0, True, 4.22), ("linkedin", 69.1, False, 4.52), ("email", 44.7, False, 4.82)]
-for name, tw, solid, delay in BUTTONS:
+BUTTONS = [("portfolio", 84.0, True), ("linkedin", 69.1, False), ("email", 44.7, False)]
+for name, tw, solid in BUTTONS:
     lab = name.upper(); x0 = round((164 - (24 + 10 + tw)) / 2)
     fg = NAVY if solid else CORAL; tc = NAVY if solid else IVORY
     open(f"assets/btn-{name}.svg", "w").write(f'''<svg xmlns="http://www.w3.org/2000/svg" width="164" height="52" viewBox="0 0 164 52" role="img" aria-label="{lab}">
 <title>{lab}</title>
 <style>{FONT_CSS}
-.b{{animation:rise .9s cubic-bezier(.22,.8,.3,1) {delay}s backwards}}
-@keyframes rise{{from{{opacity:0;transform:translateY(14px)}}to{{opacity:1;transform:translateY(0)}}}}
+{MOTION_CSS}
 text{{font-family:{FONT};font-weight:700;letter-spacing:.8px;font-size:14px}}
 </style>
-<g class="b">
+<g class="in">
 <rect x="2" y="4" width="160" height="44" rx="22" fill="{CORAL if solid else NAVY}" stroke="{CORAL}" stroke-width="2"/>
 <g transform="translate({x0},14)" fill="none" stroke="{fg}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{ICONS[name]}</g>
 <text x="{x0+34}" y="31" textLength="{tw}" lengthAdjust="spacing" fill="{tc}">{lab}</text>

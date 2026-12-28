@@ -23,6 +23,12 @@ def _face(file, weight):
 
 FONT_CSS = _face("poppins-semibold.woff2", "100 600") + _face("poppins-bold.woff2", "700 900")
 
+# No opacity or start delay. The contents stay visible even if playback is paused.
+MOTION_CSS = """@media (prefers-reduced-motion: no-preference) {
+.in{animation:rise .3s ease-out}
+@keyframes rise{from{transform:translateY(4px)}to{transform:none}}
+}"""
+
 SIZES = {
     #               canvas  radius header pill      header label body title number padding gap-below
     "desktop": dict(W=880, R=18, HDR=46, PILL=(84, 10), HEAD=13, LABEL=13, BODY=15, TITLE=20, NUM=32, PAD=26, GAP=16, suffix=""),
@@ -34,7 +40,7 @@ for t in SIZES.values():
     t["TOP"] = M + t["HDR"]                                   # body start under a header
 
 
-def frame(t, h, label, inner, header=None, delay=None, fill=NAVY, stroke=CORAL, stroke_opacity=".35"):
+def frame(t, h, label, inner, header=None, fill=NAVY, stroke=CORAL, stroke_opacity=".35"):
     """Rounded card of height h on a transparent canvas (+ optional coral header with badge slot)."""
     W, R, HDR = t["W"], t["R"], t["HDR"]
     head = ""
@@ -47,14 +53,11 @@ def frame(t, h, label, inner, header=None, delay=None, fill=NAVY, stroke=CORAL, 
                 f'<text x="{t["X1"]}" y="{base:.0f}" font-size="{t["HEAD"]}" letter-spacing="2" fill="{NAVY}" text-anchor="end">{right}</text>')
     body = (f'<rect x="{M}" y="{M}" width="{W-2*M}" height="{h-2*M}" rx="{R}" fill="{fill}" '
             f'stroke="{stroke}" stroke-opacity="{stroke_opacity}"/>{head}{inner}')
-    if delay is not None:
-        body = f'<g class="in" style="animation-delay:{delay:.2f}s">{body}</g>'
     H = h + t["GAP"]
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{html.escape(label)}">
 <title>{html.escape(label)}</title>
 <defs><clipPath id="card"><rect x="{M}" y="{M}" width="{W-2*M}" height="{h-2*M}" rx="{R}"/></clipPath></defs>
 <style>{FONT_CSS}
 text{{font-family:{FONT};font-weight:700}}
-.in{{animation:in .8s cubic-bezier(.22,.8,.3,1) backwards}}
-@keyframes in{{from{{opacity:0;transform:translateY(12px)}}to{{opacity:1;transform:none}}}}</style>
-{body}</svg>'''
+{MOTION_CSS}</style>
+<g class="in">{body}</g></svg>'''
