@@ -3,12 +3,18 @@
 types a little git session, and the mascot. Loops forever.
 Needs: pip install pillow fonttools brotli (+ DejaVu Sans Mono, preinstalled on most Linux).
 Usage: python scripts/generate_outro.py
+       python scripts/generate_outro.py --mobile
 """
-import io, math
+import argparse, io, math
 from fontTools.ttLib import TTFont
 from PIL import Image, ImageDraw, ImageFont
 
-W, H, S = 1200, 440, 2
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--mobile", action="store_true", help="Build assets/outro-mobile.gif")
+mobile = parser.parse_args().mobile
+filename = "assets/outro-mobile.gif" if mobile else "assets/outro.gif"
+W, H = (756, 568) if mobile else (1200, 440)
+S = 2
 NAVY, NAVY2, TERM, BAR = (16, 24, 39), (30, 26, 46), (10, 14, 24), (24, 30, 46)
 CORAL, SAFFRON, IVORY, MUTED, GREEN = (255, 117, 74), (255, 170, 70), (250, 246, 238), (150, 160, 178), (126, 222, 146)
 SOFT = (200, 207, 220)   # terminal output: clearly readable but quieter than commands
@@ -19,8 +25,11 @@ def poppins(px, w="bold"):
     return ImageFont.truetype(b, round(px * S))
 
 
-H1, H2, BADGE, TITLE = poppins(38), poppins(26), poppins(13), poppins(12, "semibold")
-MONO = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 22 * S)
+H1, H2 = poppins(38), poppins(26)
+BADGE, TITLE = poppins(15 if mobile else 13), poppins(17 if mobile else 12, "semibold")
+COMMAND_SIZE = 32 if mobile else 26
+MONO = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", COMMAND_SIZE * S)
+OUTPUT_FONT = MONO.font_variant(size=(26 if mobile else 22) * S)
 ease = lambda p: 1 - (1 - max(0.0, min(1.0, p))) ** 3
 
 CMDS = [[("git add .", IVORY)],
@@ -37,7 +46,7 @@ def background():
     d = ImageDraw.Draw(bg, "RGBA")
     clip = Image.new("L", bg.size, 0); ImageDraw.Draw(clip).rounded_rectangle((16 * S, 16 * S, (W - 16) * S, (H - 16) * S), 24 * S, fill=255)
     deco = Image.new("RGBA", bg.size, (0, 0, 0, 0)); g = ImageDraw.Draw(deco)
-    cx, cy, r = 1150, -30, 120                                               # coral corner, like the hero
+    cx, cy, r = W - 50, -30, 120                                             # coral corner, like the hero
     g.ellipse(((cx - r) * S, (cy - r) * S, (cx + r) * S, (cy + r) * S), fill=CORAL + (235,))
     g.ellipse(((cx - r * 1.5) * S, (cy - r * 1.5) * S, (cx + r * 1.5) * S, (cy + r * 1.5) * S), outline=CORAL + (90,), width=2 * S)
     for x in range(40, W - 40, 28):                                          # faint dot grid, bottom-right
@@ -56,10 +65,18 @@ def background():
 
 BG = background()
 mascot = Image.open("assets/vansh-mascot.png").convert("RGBA")
-MW = 360 * S; mascot = mascot.resize((MW, round(mascot.height * MW / mascot.width)), Image.LANCZOS)
-MX, MY = 812 * S, (H - 22) * S - mascot.height
-
-TX0, TY0, TX1, TY1 = 56, 200, 740, 404                                      # terminal window
+MW = (244 if mobile else 360) * S
+mascot = mascot.resize((MW, round(mascot.height * MW / mascot.width)), Image.LANCZOS)
+if mobile:
+    TX0, TY0, TX1, TY1 = 38, 234, 718, 530
+    MX, MY = 470 * S, TY0 * S - mascot.height
+    FIRST_BASELINE, ROW_STEP, BAR_HEIGHT = 82, 45, 40
+    SUBTITLE = ["Let's connect & build", "something incredible."]
+else:
+    TX0, TY0, TX1, TY1 = 56, 200, 800, 404
+    MX, MY = 812 * S, (H - 22) * S - mascot.height
+    FIRST_BASELINE, ROW_STEP, BAR_HEIGHT = 68, 37, 30
+    SUBTITLE = ["Let's connect & build something incredible."]
 
 # ---------- timeline ----------
 INTRO = 14
@@ -97,34 +114,41 @@ for f in range(N):
     # headline (slides up)
     p1, p2 = ease(f / 8), ease((f - 4) / 8)
     text(L, (56, 128 + (1 - p1) * 14), "Thanks for visiting!", H1, IVORY, p1 * fade)
-    text(L, (56, 172 + (1 - p2) * 14), "Let's connect & build something incredible.", H2, CORAL, p2 * fade)
+    for i, line in enumerate(SUBTITLE):
+        text(L, (56, 172 + i * 34 + (1 - p2) * 14), line, H2, CORAL, p2 * fade)
     # terminal window
     pt = ease((f - 8) / 6)
     if pt > 0:
         a = pt * fade; dy = (1 - pt) * 12
         g.rounded_rectangle((TX0 * S, (TY0 + dy) * S, TX1 * S, (TY1 + dy) * S), 14 * S, fill=TERM + (int(235 * a),),
                             outline=IVORY + (int(30 * a),), width=S)
-        g.rounded_rectangle((TX0 * S, (TY0 + dy) * S, TX1 * S, (TY0 + 30 + dy) * S), 14 * S, fill=BAR + (int(255 * a),))
-        g.rectangle((TX0 * S, (TY0 + 16 + dy) * S, TX1 * S, (TY0 + 30 + dy) * S), fill=BAR + (int(255 * a),))
+        g.rounded_rectangle((TX0 * S, (TY0 + dy) * S, TX1 * S, (TY0 + BAR_HEIGHT + dy) * S), 14 * S, fill=BAR + (int(255 * a),))
+        g.rectangle((TX0 * S, (TY0 + 16 + dy) * S, TX1 * S, (TY0 + BAR_HEIGHT + dy) * S), fill=BAR + (int(255 * a),))
         for k, c in enumerate(((255, 95, 86), (255, 189, 46), (39, 201, 63))):
-            x = TX0 + 20 + k * 18; y = TY0 + 15 + dy
+            x = TX0 + 20 + k * 18; y = TY0 + BAR_HEIGHT / 2 + dy
             g.ellipse(((x - 5) * S, (y - 5) * S, (x + 5) * S, (y + 5) * S), fill=c + (int(255 * a),))
-        text(L, ((TX0 + TX1) / 2, TY0 + 20 + dy), "vansh@hustler: ~/life", TITLE, MUTED, a, anchor="ms")
+        text(L, ((TX0 + TX1) / 2, TY0 + BAR_HEIGHT / 2 + dy), "vansh@hustler: ~/life", TITLE, MUTED, a, anchor="mm")
         if f >= INTRO + 6:
             cur, n = typed(f - INTRO - 6)
+            y = TY0 + FIRST_BASELINE
             for li, line in enumerate(CMDS[:min(cur + 1, len(CMDS))]):
-                y = TY0 + 66 + li * 34; x = TX0 + 24
+                x = TX0 + 24
                 left = lens[li] if li < cur else n
                 text(L, (x, y), "$", MONO, CORAL, a); x += MONO.getlength("$ ") / S
-                for t, c in line:
+                indent = x
+                for segment, (t, c) in enumerate(line):
+                    # Keep the entire quoted message together on narrow screens.
+                    if mobile and segment and left > 0:
+                        x, y = indent, y + ROW_STEP
                     part = t[:max(0, left)]; left -= len(t)
                     text(L, (x, y), part, MONO, c, a); x += MONO.getlength(part) / S
-                if li == cur and (f // 4) % 2 == 0 or (li == cur and n < lens[li]):
-                    g.rectangle(((x + 3) * S, (y - 18) * S, (x + 14) * S, (y + 4) * S), fill=SAFFRON + (int(255 * a),))
+                if li == cur and ((f // 4) % 2 == 0 or n < lens[li]):
+                    g.rectangle(((x + 3) * S, (y - COMMAND_SIZE + 5) * S, (x + 3 + COMMAND_SIZE / 2) * S, (y + 5) * S), fill=SAFFRON + (int(255 * a),))
+                y += ROW_STEP
             if f >= OUT_AT:
-                po = ease((f - OUT_AT) / 4); x = TX0 + 24; y = TY0 + 66 + 3 * 34
+                po = ease((f - OUT_AT) / 4); x = TX0 + 24
                 for t, c in OUT:
-                    text(L, (x, y), t, MONO, c, po * a); x += MONO.getlength(t) / S
+                    text(L, (x, y), t, OUTPUT_FONT, c, po * a); x += OUTPUT_FONT.getlength(t) / S
     # mascot (rises in)
     pm = ease(f / 10)
     frame = BG.copy().convert("RGBA")
@@ -137,8 +161,8 @@ for f in range(N):
 # palette from the full final frame plus swatches of the small accent colours (so they survive quantising)
 sample = Image.new("RGB", (W, H + 40)); sample.paste(frames[HOLD], (0, 0))
 for k, c in enumerate([SOFT, CORAL, SAFFRON, GREEN, (255, 95, 86), (255, 189, 46), (39, 201, 63), MUTED, IVORY]):
-    sample.paste(c, (k * 130, H, k * 130 + 130, H + 40))
+    sample.paste(c, (k * W // 9, H, (k + 1) * W // 9, H + 40))
 pal = sample.quantize(255, method=Image.MEDIANCUT)
 gif = [fr.quantize(palette=pal, dither=Image.Dither.NONE) for fr in frames]
-gif[0].save("assets/outro.gif", save_all=True, append_images=gif[1:], duration=durs, loop=0, optimize=False)
-print("outro.gif:", N, "frames,", sum(durs) / 1000, "s")
+gif[0].save(filename, save_all=True, append_images=gif[1:], duration=durs, loop=0, optimize=False)
+print(filename, N, "frames,", sum(durs) / 1000, "s")

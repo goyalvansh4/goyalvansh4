@@ -58,9 +58,19 @@
   </picture>
 </div>
 
-<div align="center">
+## GitHub Trophies
 
-<img src="./assets/outro.gif" width="100%" alt="Thanks for visiting! Let's connect and build something incredible." />
+<div align="center">
+  <a href="https://github.com/GinWU05/github-profile-trophy">
+    <img src="https://github-profile-trophy.screw-hand.vercel.app/?username=goyalvansh4&amp;theme=radical&amp;column=3&amp;rank=SECRET,SSS,SS,S,AAA,AA,A,B,C&amp;margin-w=8&amp;margin-h=8" width="520" alt="GitHub trophies for goyalvansh4" />
+  </a>
+</div>
+
+<div align="center">
+  <picture>
+    <source media="(max-width: 600px)" srcset="./assets/outro-mobile.gif" />
+    <img src="./assets/outro.gif" width="100%" alt="Thanks for visiting! Let's connect and build something incredible." />
+  </picture>
 
 <a href="https://aboutvansh.vercel.app"><img src="./assets/btn-portfolio.svg" height="36" alt="Portfolio" /></a>
 <a href="https://www.linkedin.com/in/vansh-gupta-b220961b7/"><img src="./assets/btn-linkedin.svg" height="36" alt="LinkedIn" /></a>
