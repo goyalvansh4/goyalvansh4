@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="140" height="170" viewBox="0 0 140 170" role="img" aria-label="Pull requests — AA, 34 points">
-<title>Pull requests — AA, 34 points</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="170" viewBox="0 0 140 170" role="img" aria-label="Pull requests — AA, 35 points">
+<title>Pull requests — AA, 35 points</title>
 <defs>
   <linearGradient id="gold" x2="1" y2=".25">
     <stop stop-color="#FF9933"/><stop offset=".31" stop-color="#FFD578"/>
@@ -32,7 +32,7 @@ text{font-family:Poppins,'Segoe UI',Helvetica,Arial,sans-serif;font-weight:700}
   </g></g>
 <g fill="#FFF3DF" text-anchor="middle">
   <text x="70" y="125" font-size="15">Pull requests</text>
-  <text x="70" y="147" font-size="14" fill="#C9CCD3">34 points</text>
+  <text x="70" y="147" font-size="14" fill="#C9CCD3">35 points</text>
 </g>
 <path d="M113 26l10-10m-9 0h9v9" stroke="#FF754A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 </svg>
