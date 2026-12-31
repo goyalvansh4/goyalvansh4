@@ -27,10 +27,10 @@
       <img src="./assets/work-fairshare.svg" width="100%" alt="FairShare — Split group expenses and see who owes what." />
     </picture>
   </a>
-  <a href="https://dsa-real-world.lovable.app/">
+  <a href="https://huslershub.in/">
     <picture>
       <source media="(max-width: 600px)" srcset="./assets/work-dsa-real-world-m.svg" />
-      <img src="./assets/work-dsa-real-world.svg" width="100%" alt="DSA Real World — Commit LeetCode and GFG solutions in one click." />
+      <img src="./assets/work-dsa-real-world.svg" width="100%" alt="DSA Real World — Trace algorithms solo or with a study partner." />
     </picture>
   </a>
   <a href="https://recap.godevelopers.space/">

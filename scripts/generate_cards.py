@@ -11,7 +11,7 @@ from theme import SIZES, frame, NAVY, CORAL, IVORY, SOFT, CREAM, INK, FONT, FONT
 WORK = [
     ("fairshare", "FairShare", "Split group expenses and see who owes what.",
      '<path d="M20 12a8 8 0 1 1-8-8v8z"/><path d="M15 2v7h7a8 8 0 0 0-7-7Z"/>'),
-    ("dsa-real-world", "DSA Real World", "Commit LeetCode and GFG solutions in one click.",
+    ("dsa-real-world", "DSA Real World", "Trace algorithms solo or with a study partner.",
      '<circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/>'
      '<circle cx="18" cy="5" r="2.5"/><path d="M6 7.5v9M18 7.5c0 7-12 2-12 9"/>'),
     ("recap", "Recap / StoryCode", "Learn programming through short stories.",
